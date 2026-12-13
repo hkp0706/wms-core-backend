@@ -4,7 +4,8 @@ metadata:
   name: auto-po-batch
   namespace: default
 spec:
-  schedule: "0 0 * * *"
+  schedule: "0 3 * * *"
+  timeZone: "Asia/Seoul"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 1
