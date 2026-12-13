@@ -38,6 +38,11 @@ celery_app.conf.update(
     # Worker 장애 시 처리 중이던 작업을 다시 Queue에 등록
     task_acks_late=True,
     task_reject_on_worker_lost=True,
+    # Worker가 통째로 죽으면(kill -9 등) 확인(ACK)되지 않은 작업은
+    # 이 시간이 지나야 다른 Worker에게 다시 전달된다. Redis 기본값은 1시간이다.
+    # 가장 긴 작업 제한(process_inspection 660초)보다 짧으면 실행 중인 작업이
+    # 중복 전달되므로 그보다 크게 둔다.
+    broker_transport_options={"visibility_timeout": 720},
     # Redis가 늦게 시작되더라도 Worker가 연결을 재시도
     broker_connection_retry_on_startup=True,
     # 작업 실행 제한 시간
