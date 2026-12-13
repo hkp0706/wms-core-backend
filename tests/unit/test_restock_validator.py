@@ -83,3 +83,4 @@ def test_return_rejection_allows_zero_quantity():
     result = validate_restock_recommendation(request, recommendation)
 
     assert result is recommendation
+    
