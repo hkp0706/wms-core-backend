@@ -8,7 +8,6 @@ from sqlalchemy import func
 from sqlmodel import Session, col, select
 
 from app.ai.restock_agent import restock_agent
-from app.ai.restock_agent import restock_agent
 from app.domains.restock.restock_validator import validate_restock_recommendation
 from app.domains.restock.schemas.restock import (
     RestockRecommendationRequest,
