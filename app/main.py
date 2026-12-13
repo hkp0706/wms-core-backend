@@ -1,12 +1,11 @@
 import logging
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 
 from app.core.config import settings
 from app.core.database import initialize_application_data
-from app.core.exceptions import AppException
+from app.core.error_handlers import UnhandledExceptionMiddleware, register_exception_handlers
 from app.core.request_logging import RequestLoggingMiddleware
 from app.domains.admin import admin
 from app.domains.auth import admin_users, auth
@@ -73,19 +72,10 @@ app = FastAPI(
 )
 
 
-@app.exception_handler(AppException)
-async def app_exception_handler(
-    request: Request,
-    exc: AppException,
-) -> JSONResponse:
-    return JSONResponse(
-        status_code=exc.status_code,
-        content={
-            "detail": exc.detail,
-            "error_code": exc.error_code,
-        },
-        headers=exc.headers,
-    )
+register_exception_handlers(app)
+
+# 먼저 추가한 미들웨어가 안쪽에서 실행된다. 500 응답에도 CORS 헤더가 붙도록 CORS보다 먼저 추가한다.
+app.add_middleware(UnhandledExceptionMiddleware)
 
 
 app.add_middleware(
