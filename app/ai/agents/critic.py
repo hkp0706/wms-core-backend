@@ -46,6 +46,7 @@ def is_boundary_ambiguous_score(ubci_score: float) -> bool:
     """UBCI 점수가 등급 경계 구간(양 끝 포함)에 들어가는지 판단한다."""
     return BOUNDARY_AMBIGUOUS_MIN_SCORE <= ubci_score <= BOUNDARY_AMBIGUOUS_MAX_SCORE
 
+
 def critic_agent(state: WMSInspectionState) -> WMSInspectionState:
     """3. Critic Agent — Vision 결과와 Policy 감점 연산의 정합성을 교차 검증한다.
 
@@ -171,6 +172,7 @@ def critic_agent(state: WMSInspectionState) -> WMSInspectionState:
             ):
                 reason_code = "UBCI_POLICY_VIOLATION"
                 repair_directive = "Policy 점수·등급·감점 내역이 결함 원본의 독립 재계산 결과와 일치하지 않습니다."
+
     rule_only_explanation = "규칙 검증에서 오류가 발견되어 판례 검색을 실행하지 않았습니다."
 
     # 선행 게이트: 규칙 검증을 통과했더라도 등급 경계 구간이면
@@ -185,8 +187,6 @@ def critic_agent(state: WMSInspectionState) -> WMSInspectionState:
 
     # RAG 미실행 기본 결과
     rag_result = {
-    # RAG 미실행 기본 결과
-    rag_result = {
         "reason_code": reason_code,
         "repair_directive": repair_directive,
         "critic_rag_used": False,
@@ -194,7 +194,7 @@ def critic_agent(state: WMSInspectionState) -> WMSInspectionState:
         "critic_retrieval_scores": [],
         "critic_retrieval_count": 0,
         "critic_decision_source": "RULE_ONLY",
-        "critic_explanation": rule_only_explanation,        
+        "critic_explanation": rule_only_explanation,
         "critic_rag_confidence": None,
         "critic_prompt_version": (CRITIC_PROMPT_VERSION),
     }
