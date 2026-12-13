@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -5,6 +7,7 @@ from fastapi.responses import JSONResponse
 from app.core.config import settings
 from app.core.database import initialize_application_data
 from app.core.exceptions import AppException
+from app.core.request_logging import RequestLoggingMiddleware
 from app.domains.admin import admin
 from app.domains.auth import admin_users, auth
 from app.domains.books import books, certificates
@@ -18,6 +21,12 @@ from app.domains.orders import orders, outbound
 from app.domains.pricing import pricing
 from app.domains.restock import restock
 
+# uvicorn은 자기 로거만 설정하므로, 앱 로거의 INFO 로그가 보이도록 루트 로거를 설정한다.
+# 이미 핸들러가 있는 환경(pytest, Celery)에서는 아무 일도 하지 않는다.
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+)
 WMS_OPENAPI_TAGS = [
     {
         "name": "Books",
@@ -88,6 +97,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+# 마지막에 추가한 미들웨어가 가장 바깥에서 실행되므로, CORS 처리까지 포함한 시간을 잰다.
+app.add_middleware(RequestLoggingMiddleware)
 
 
 @app.on_event("startup")
