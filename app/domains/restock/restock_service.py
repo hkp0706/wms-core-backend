@@ -8,6 +8,8 @@ from sqlalchemy import func
 from sqlmodel import Session, col, select
 
 from app.ai.restock_agent import restock_agent
+from app.ai.restock_agent import restock_agent
+from app.domains.restock.restock_validator import validate_restock_recommendation
 from app.domains.restock.schemas.restock import (
     RestockRecommendationRequest,
     RestockRecommendationResponse,
@@ -58,8 +60,10 @@ class RestockProposalCreationResult:
 def generate_restock_recommendation(
     request: RestockRecommendationRequest,
 ) -> RestockRecommendationResponse:
-    """입력 데이터를 Restock Agent에 전달해 추천 결과를 반환한다."""
-    return restock_agent(request)
+    """입력 데이터를 Restock Agent에 전달하고, 추천 수량을 규칙으로 검증해 반환한다."""
+    recommendation = restock_agent(request)
+
+    return validate_restock_recommendation(request, recommendation)
 
 
 def create_restock_proposal_for_rejected_job(
