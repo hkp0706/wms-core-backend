@@ -8,7 +8,10 @@ from sqlalchemy import func
 from sqlmodel import Session, col, select
 
 from app.ai.restock_agent import restock_agent
-from app.domains.restock.restock_validator import validate_restock_recommendation
+from app.domains.restock.restock_validator import (
+    build_fallback_recommendation,
+    validate_restock_recommendation,
+)
 from app.domains.restock.schemas.restock import (
     RestockRecommendationRequest,
     RestockRecommendationResponse,
@@ -59,8 +62,17 @@ class RestockProposalCreationResult:
 def generate_restock_recommendation(
     request: RestockRecommendationRequest,
 ) -> RestockRecommendationResponse:
-    """입력 데이터를 Restock Agent에 전달하고, 추천 수량을 규칙으로 검증해 반환한다."""
-    recommendation = restock_agent(request)
+    """
+    입력 데이터를 Restock Agent에 전달하고, 추천 수량을 규칙으로 검증해 반환한다.
+
+    LLM 호출이 실패하면 예외를 올리지 않고 규칙 기반 추천안으로 대체한다.
+    """
+    try:
+        recommendation = restock_agent(request)
+    except Exception:
+        logger.exception("Restock Agent 호출에 실패해 규칙 기반 추천안으로 대체합니다. isbn=%s", request.isbn)
+
+        return build_fallback_recommendation(request)
 
     return validate_restock_recommendation(request, recommendation)
 
