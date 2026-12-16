@@ -20,14 +20,19 @@ CATEGORY_RACK_MAP = MappingProxyType(
     }
 )
 
+# 검수에서 확정한 등급이 곧 보관 구역이 된다. (A 구역은 신품 전용)
+# 등급이 한 구역에 섞여 있으면 출고할 때 등급을 다시 확인해야 하고 가격대가 다른 책이 뒤섞인다.
 USED_GRADE_ZONE_MAP = MappingProxyType(
     {
         ConditionGrade.MINT: "B",
-        ConditionGrade.EXCELLENT: "B",
-        ConditionGrade.NORMAL: "B",
-        ConditionGrade.REJECT: "C",
+        ConditionGrade.EXCELLENT: "C",
+        ConditionGrade.NORMAL: "D",
+        ConditionGrade.REJECT: "E",
     }
 )
+
+# 반려·폐기 대상을 판매 재고와 분리해 두는 격리 구역
+REJECT_ZONE = USED_GRADE_ZONE_MAP[ConditionGrade.REJECT]
 
 
 def rack_for_category(category: BookCategory) -> str:

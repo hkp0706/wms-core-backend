@@ -2,6 +2,7 @@ from datetime import datetime
 
 from sqlmodel import Session, select
 
+from app.domain.warehouse_location_policy import REJECT_ZONE
 from app.models.wms import Location, RejectedItem, RejectedItemStatus
 
 
@@ -12,7 +13,7 @@ def discard_all_rejected_items(
         select(RejectedItem)
         .join(Location, RejectedItem.location_id == Location.id)
         .where(
-            Location.zone == "C",
+            Location.zone == REJECT_ZONE,
             RejectedItem.status == RejectedItemStatus.REJECT_HOLD,
         )
         .order_by(RejectedItem.id)

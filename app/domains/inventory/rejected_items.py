@@ -3,6 +3,7 @@ from sqlmodel import Session
 
 from app.api.dependencies.auth import require_admin_or_master
 from app.core.database import get_session
+from app.domain.warehouse_location_policy import REJECT_ZONE
 from app.domains.inventory.rejected_item_service import discard_all_rejected_items
 from app.domains.inventory.schemas.rejected_inventory import (
     RejectedItemsDiscardResponse,
@@ -39,7 +40,7 @@ def discard_rejected_items(
         raise
 
     return RejectedItemsDiscardResponse(
-        zone="C",
+        zone=REJECT_ZONE,
         discarded_count=discarded_count,
         discarded_at=discarded_at,
     )
