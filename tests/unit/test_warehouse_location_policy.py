@@ -34,6 +34,7 @@ def test_category_maps_to_fixed_rack(category, expected_rack):
 @pytest.mark.parametrize(
     ("grade", "expected_zone"),
     [
+        (ConditionGrade.MINT, "B"),
         (ConditionGrade.EXCELLENT, "C"),
         (ConditionGrade.NORMAL, "D"),
         (ConditionGrade.REJECT, "E"),

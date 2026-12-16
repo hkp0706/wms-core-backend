@@ -50,8 +50,8 @@ def test_calculate_final_price():
 
     final_price, raw_price, category_label = pricing_module.calculate_final_price(make_request())
 
-    assert raw_price == Decimal("12038.4")
-    assert final_price == 12000
+    assert raw_price == Decimal("13214.88")
+    assert final_price == 13200
     assert category_label == "소설·시·희곡"
 
 
@@ -85,13 +85,13 @@ def test_category_policy(
     ("ubci_score", "expected"),
     [
         (100.0, Decimal("1.00")),
-        (95.0, Decimal("0.95")),
-        (90.0, Decimal("0.85")),
-        (85.0, Decimal("0.75")),
-        (80.0, Decimal("0.675")),
-        (75.0, Decimal("0.60")),
-        (70.0, Decimal("0.525")),
-        (65.0, Decimal("0.45")),
+        (95.0, Decimal("0.98")),
+        (90.0, Decimal("0.96")),
+        (85.0, Decimal("0.94")),
+        (80.0, Decimal("0.92")),
+        (75.0, Decimal("0.90")),
+        (70.0, Decimal("0.88")),
+        (65.0, Decimal("0.86")),
     ],
 )
 def test_condition_retention(
@@ -128,7 +128,7 @@ def test_pricing_agent_returns_llm_reason(
                     "소설 카테고리 가격 정책과 UBCI 91.5점의 "
                     "우수한 보존 상태를 반영했습니다. "
                     "검증된 계산 결과에 따라 최종 가격을 "
-                    "12,000원으로 책정했습니다."
+                    "13,200원으로 책정했습니다."
                 )
             )
 
@@ -160,8 +160,8 @@ def test_pricing_agent_returns_llm_reason(
 
     result = pricing_module.pricing_agent(make_request())
 
-    assert result.final_price == 12000
-    assert result.discount_rate == 34
+    assert result.final_price == 13200
+    assert result.discount_rate == 27
     assert "UBCI 91.5점" in result.pricing_reason
 
 
@@ -177,10 +177,10 @@ def test_missing_api_key_uses_fallback(
 
     result = pricing_module.pricing_agent(make_request())
 
-    assert result.final_price == 12000
-    assert result.discount_rate == 34
+    assert result.final_price == 13200
+    assert result.discount_rate == 27
     assert "소설·시·희곡" in result.pricing_reason
-    assert "12,000원" in result.pricing_reason
+    assert "13,200원" in result.pricing_reason
 
 
 def test_invalid_category_is_rejected():
