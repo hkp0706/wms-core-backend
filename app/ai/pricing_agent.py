@@ -26,7 +26,10 @@ logger = logging.getLogger(__name__)
 
 
 # 실제 거래 데이터 축적 전 적용할 초기 가격 정책
-PRICING_POLICY_VERSION = "PRICING_POLICY_V1"
+PRICING_POLICY_VERSION = "PRICING_POLICY_V2"
+# 상태 보정계수: 상태가 가장 나빠도 0.60은 남기고, 나머지 0.40을 UBCI 점수에 비례해 더한다.
+CONDITION_RETENTION_FLOOR = Decimal("0.60")
+CONDITION_RETENTION_SPAN = Decimal("0.40")
 
 
 # 실제 거래 데이터 축적 전 적용하는 V1 카테고리 보존계수
@@ -124,16 +127,8 @@ def calculate_condition_retention(
     if score < Decimal("65") or score > Decimal("100"):
         raise ValueError("UBCI 점수는 65 이상 100 이하이어야 합니다.")
 
-    # S등급 상태 보존계수
-    if score >= Decimal("95"):
-        return Decimal("0.95") + (score - Decimal("95")) * Decimal("0.01")
-
-    # A등급 상태 보존계수
-    if score >= Decimal("85"):
-        return Decimal("0.75") + (score - Decimal("85")) * Decimal("0.02")
-
-    # B등급 상태 보존계수
-    return Decimal("0.45") + (score - Decimal("65")) * Decimal("0.015")
+    # 발표자료 산식: 0.60 + 0.40 × (UBCI / 100)
+    return CONDITION_RETENTION_FLOOR + CONDITION_RETENTION_SPAN * (score / Decimal("100"))
 
 
 def calculate_final_price(
