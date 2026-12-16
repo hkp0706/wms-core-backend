@@ -23,6 +23,6 @@ def test_discard_all_rejected_items_returns_zero_for_empty_zone():
         )
     )
     assert "JOIN locations" in compiled
-    assert "locations.zone = 'C'" in compiled
+    assert "locations.zone = 'E'" in compiled
     assert f"rejected_items.status = '{RejectedItemStatus.REJECT_HOLD.value}'" in compiled
     assert "FOR UPDATE OF rejected_items" in compiled
